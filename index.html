@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<!--
+  ============================================================================
+  A BIRTHDAY SURPRISE — index.html
+  ----------------------------------------------------------------------------
+  Three files work together:
+    index.html  → structure + the few fixed headings (this file)
+    style.css   → all visuals, colours and design tokens (CSS variables)
+    script.js   → behaviour AND all the personal text / photos (see CONFIG)
+
+  WHERE TO CHANGE THINGS
+    • Names, subtitle, photos, the letter, the surprise message, the finale
+      text → open script.js and edit the CONFIG object at the very top.
+    • Chapter headings (e.g. "Бидний хадгалсан мөчүүд") → search this file for "EDIT".
+    • Colours / fonts / spacing → :root at the top of style.css.
+  ============================================================================
+-->
+<html lang="mn" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Чамд зориулсан жаахан бэлэг</title>
+  <meta name="description" content="Төрсөн өдрийн жаахан бэлэг.">
+  <meta name="theme-color" content="#140c24">
+
+  <!-- Fonts (loaded online; the site still works offline with elegant fallbacks).
+       Cormorant Garamond = display · Jost = interface · Caveat = handwriting.
+       All three include Cyrillic, so Mongolian text works too. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body data-mood="intro">
+
+  <!-- ===== Atmosphere layers (purely decorative) ===== -->
+  <div class="backdrop" aria-hidden="true"></div>
+  <canvas id="ambient" class="ambient" aria-hidden="true"></canvas>
+  <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="progress" id="progress" aria-hidden="true"><span></span></div>
+
+  <noscript>
+    <p style="position:fixed;inset:0;display:grid;place-items:center;background:#140c24;color:#f4ebe3;font-family:Georgia,serif;z-index:999;padding:2rem;text-align:center">
+      Энэ бэлэг ажиллахын тулд JavaScript идэвхтэй байх ёстой. Идэвхжүүлээд дахин ачаална уу.
+    </p>
+  </noscript>
+
+  <!-- ==========================================================================
+       0 · OPENING SCREEN
+       EDIT: the words below are fixed on purpose, change them freely.
+       ========================================================================== -->
+  <div class="intro" id="intro">
+    <div class="intro__orb" aria-hidden="true"></div>
+    <div class="intro__ring intro__ring--1" aria-hidden="true"></div>
+    <div class="intro__ring intro__ring--2" aria-hidden="true"></div>
+
+    <div class="intro__inner">
+      <p class="intro__eyebrow">чамд</p>
+      <h1 class="intro__title">
+        <span class="w" style="--i:0">Чамд</span>
+        <span class="w" style="--i:1">зориулсан</span>
+        <span class="w" style="--i:2">жаахан</span>
+        <span class="w" style="--i:3">бэлэг...</span>
+      </h1>
+      <button class="btn btn--glow" id="openBtn" type="button">
+        <span class="btn__label">Бэлгээ нээх</span>
+      </button>
+      <p class="intro__note">яарах хэрэггүй</p>
+    </div>
+  </div>
+
+  <!-- Light bloom used for the transition into the experience -->
+  <div class="bloom" id="bloom" aria-hidden="true"></div>
+
+  <!-- ==========================================================================
+       THE EXPERIENCE (hidden until the button is pressed)
+       ========================================================================== -->
+  <main class="experience" id="experience" hidden>
+
+    <!-- Chapter navigation (desktop) -->
+    <nav class="dots" id="dots" aria-label="Chapters">
+      <a href="#hero"      data-target="hero"><span>Мэнд</span></a>
+      <a href="#memories"  data-target="gallery"><span>Дурсамж</span></a>
+      <a href="#letter"    data-target="letter"><span>Захидал</span></a>
+      <a href="#surprise"  data-target="surprise"><span>Бэлэг</span></a>
+      <a href="#finale"    data-target="finale"><span>Төгсгөл</span></a>
+    </nav>
+
+    <!-- ======================================================================
+         1 · BIRTHDAY INTRODUCTION
+         The headline, eyebrow and subtitle come from CONFIG in script.js.
+         ====================================================================== -->
+    <section class="hero" id="hero" data-chapter="hero">
+      <div class="hero__aura" aria-hidden="true"></div>
+      <div class="hero__frame" aria-hidden="true"></div>
+
+      <div class="hero__inner">
+        <p class="hero__eyebrow" id="heroEyebrow">Өнөөдөр бүхэн чинийх</p>
+        <h2 class="hero__title split" id="heroTitle">Төрсөн өдрийн мэнд хүргэе!</h2>
+        <p class="hero__sub" id="heroSub"></p>
+        <p class="hero__date" id="heroDate" hidden></p>
+      </div>
+
+      <a class="hero__scroll" href="#memories" aria-label="Дурсамж руу доош гүйлгэх">
+        <span>Доош</span><i></i>
+      </a>
+    </section>
+
+    <!-- ======================================================================
+         2 · MEMORY GALLERY
+         The photos themselves are defined in CONFIG.memories (script.js).
+         EDIT: the heading + intro line below.
+         ====================================================================== -->
+    <section class="chapter" id="memories" data-chapter="gallery">
+      <header class="chapter__head" data-reveal>
+        <p class="chapter__num"><span>II</span>Дурсамж</p>
+        <h2 class="chapter__title">Бидний хадгалсан мөчүүд</h2>
+        <p class="chapter__lede">Одоог хүртэлх түүхийн хэдэн кадр. Дурын зургийг товшиж томоор нь үз.</p>
+      </header>
+
+      <!-- Filled by script.js from CONFIG.memories -->
+      <div class="gallery" id="gallery"></div>
+    </section>
+
+    <!-- ======================================================================
+         3 · THE LETTER
+         The letter text lives in CONFIG.letter (script.js).
+         EDIT: the heading + hint below.
+         ====================================================================== -->
+    <section class="chapter letter" id="letter" data-chapter="letter">
+      <header class="chapter__head" data-reveal>
+        <p class="chapter__num"><span>III</span>Захидал</p>
+        <h2 class="chapter__title">Чамд зориулж бичсэн</h2>
+        <p class="chapter__lede">Зарим зүйлийг цаасан дээр бичих нь илүү.</p>
+      </header>
+
+      <div class="letter-stage" id="letterStage" data-reveal>
+
+        <!-- The envelope -->
+        <div class="envelope-zone">
+          <button class="envelope" id="envelopeBtn" type="button"
+                  aria-expanded="false" aria-controls="letterPaper"
+                  aria-label="Дугтуйг нээх">
+            <span class="env__back"></span>
+            <span class="env__peek"></span>
+
+            <svg class="env__front" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="envSide" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#ead2b8"/><stop offset="1" stop-color="#dcbc9f"/>
+                </linearGradient>
+                <linearGradient id="envBottom" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#e3c4a6"/><stop offset="1" stop-color="#d2ad8c"/>
+                </linearGradient>
+              </defs>
+              <polygon points="0,0 150,112 0,200"     fill="url(#envSide)"/>
+              <polygon points="300,0 150,112 300,200" fill="url(#envSide)"/>
+              <polygon points="0,200 150,112 300,200" fill="url(#envBottom)"/>
+              <polyline points="0,0 150,112 300,0"     fill="none" stroke="rgba(110,70,50,.28)" stroke-width=".9" vector-effect="non-scaling-stroke"/>
+              <polyline points="0,200 150,112 300,200" fill="none" stroke="rgba(110,70,50,.28)" stroke-width=".9" vector-effect="non-scaling-stroke"/>
+            </svg>
+
+            <span class="env__flap">
+              <span class="env__flap-out"></span>
+              <span class="env__flap-in"></span>
+              <!-- Wax seal: the letter shown comes from CONFIG.sealInitial -->
+              <span class="env__seal seal" id="sealInitial"></span>
+            </span>
+          </button>
+          <p class="hint" id="envHint">Дугтуйг товш</p>
+        </div>
+
+        <!-- The letter (revealed after the envelope opens) -->
+        <div class="paper-wrap">
+          <div class="paper-clip">
+            <article class="paper" id="letterPaper" tabindex="-1" aria-label="Төрсөн өдрийн захидал">
+              <div id="letterBody"></div>
+            </article>
+            <div class="paper-actions">
+              <button class="btn btn--quiet" id="foldBtn" type="button">Захидлыг буцааж нугалах</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         4 · INTERACTIVE SURPRISE  (gift box + birthday cake)
+         Texts come from CONFIG.surprise (script.js).
+         EDIT: the heading + intro line below.
+         ====================================================================== -->
+    <section class="chapter surprise" id="surprise" data-chapter="surprise">
+      <header class="chapter__head chapter__head--center" data-reveal>
+        <p class="chapter__num"><span>IV</span>Бэлэг</p>
+        <h2 class="chapter__title">Бас нэг зүйл&hellip;</h2>
+        <p class="chapter__lede">Нэг хайрцаг байна. Яах ёстойгоо чи мэднэ.</p>
+      </header>
+
+      <div class="gift-stage" id="giftStage" data-reveal>
+        <button class="gift" id="giftBtn" type="button" aria-expanded="false"
+                aria-label="Бэлгийн хайрцгийг нээх">
+          <span class="gift__rays" aria-hidden="true"></span>
+          <span class="gift__box" aria-hidden="true"></span>
+          <span class="gift__lid" aria-hidden="true">
+            <span class="gift__bow"><i></i><i></i><b></b></span>
+          </span>
+        </button>
+        <p class="hint" id="giftHint">Хайрцгийг товш</p>
+
+        <div class="reveal" id="reveal">
+          <p class="reveal__kicker" id="revealKicker"></p>
+          <h3 class="reveal__title split" id="revealTitle"></h3>
+          <p class="reveal__text" id="revealText"></p>
+        </div>
+      </div>
+
+      <!-- The cake appears once the box has been opened -->
+      <div class="cake-stage" id="cakeStage">
+        <p class="cake__kicker">Одоо хүслээ тавь</p>
+        <svg id="cakeSvg" class="cake" viewBox="0 0 360 320" role="group" aria-label="Лаатай төрсөн өдрийн бялуу"></svg>
+        <p class="cake__status" id="cakeStatus" role="status"></p>
+        <button class="btn btn--quiet" id="relightBtn" type="button" hidden>Дахин асаах</button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         5 · FINAL SCENE
+         Lines + closing come from CONFIG.final (script.js).
+         ====================================================================== -->
+    <section class="finale" id="finale" data-chapter="finale">
+      <span class="finale__bar finale__bar--top" aria-hidden="true"></span>
+      <span class="finale__bar finale__bar--bottom" aria-hidden="true"></span>
+
+      <canvas class="fireworks" id="fireworks" aria-hidden="true"></canvas>
+      <div class="lanterns" id="lanterns" aria-hidden="true"></div>
+
+      <div class="finale__content">
+        <div class="finale__lines" id="finaleLines"></div>
+
+        <p class="finale__pre" id="finalePre"></p>
+        <h2 class="finale__name" id="finaleName"></h2>
+        <p class="finale__closing" id="finaleClosing"></p>
+        <p class="finale__sign" id="finaleSign"></p>
+
+        <div class="finale__actions" id="finaleActions">
+          <button class="btn btn--quiet" id="replayBtn" type="button">Дахин үзэх</button>
+          <button class="btn btn--quiet" id="topBtn" type="button">Эхлэл рүү буцах</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==========================================================================
+       LIGHTBOX (fullscreen photo viewer)
+       ========================================================================== -->
+  <div class="lb" id="lightbox" role="dialog" aria-modal="true" aria-label="Зураг үзэгч" aria-hidden="true">
+    <div class="lb__top">
+      <span class="lb__count" id="lbCount">01 / 01</span>
+      <button class="icon-btn" id="lbClose" type="button" aria-label="Хаах">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M5 5l14 14M19 5L5 19"/></svg>
+      </button>
+    </div>
+
+    <div class="lb__stage" id="lbStage">
+      <button class="icon-btn lb__nav lb__nav--prev" id="lbPrev" type="button" aria-label="Өмнөх зураг">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M15 4l-8 8 8 8"/></svg>
+      </button>
+
+      <figure class="lb__fig">
+        <img id="lbImg" alt="" draggable="false">
+        <figcaption>
+          <strong id="lbTitle"></strong>
+          <span id="lbCaption"></span>
+        </figcaption>
+      </figure>
+
+      <button class="icon-btn lb__nav lb__nav--next" id="lbNext" type="button" aria-label="Дараагийн зураг">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M9 4l8 8-8 8"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Confetti canvas sits above everything, never blocks clicks -->
+  <canvas id="confetti" class="confetti" aria-hidden="true"></canvas>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
